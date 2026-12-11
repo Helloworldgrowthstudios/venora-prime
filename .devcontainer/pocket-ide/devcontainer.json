@@ -1,0 +1,12 @@
+{
+  "name": "Pocket IDE agent (connector 0.2.1)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postStartCommand": [
+    "bash",
+    "-c",
+    "export POCKET_RELAY='wss://pocket-relay-vyl2.onrender.com'\nexport POCKET_BOOT=\"$(node -e 'const u=new URL(process.env.POCKET_RELAY.replace(/^ws/,\"http\"));process.stdout.write(u.origin+\"/boot/\"+require(\"crypto\").createHash(\"sha256\").update(\"pocket-boot:\"+process.env.CODESPACE_NAME).digest(\"base64url\"))' 2>/dev/null)\"\nr(){ [ -n \"$POCKET_BOOT\" ] && curl -fsS -m 5 -X POST --data-binary \"$1\" \"$POCKET_BOOT\" > /dev/null 2>&1; true; }\nexport -f r\nr \"Start-up script started (node $(node -v 2>&1))\"\nif ! echo \"7466e5abf30a5e3baf3271d93f2a34932528efa3f897d86a032769492f287351  .pocket/agent/pocket-connector.mjs\" | sha256sum --check --strict --quiet; then r \"The connector file check failed\"; exit 1; fi\n[ -n \"$POCKET_SESSION\" ] || [ -f \"$HOME/.pocket-ide/session.json\" ] || r \"No session keys on the codespace (the POCKET_SESSION secret is missing)\"\nPOCKET_AGENT='agy acp' POCKET_INSTALL='curl -fsSL https://antigravity.google/cli/install.sh | bash' POCKET_INSTALL_EXTRAS='(curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg > /dev/null && echo \"deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main\" | sudo tee /etc/apt/sources.list.d/cloudflared.list > /dev/null && sudo apt-get update -qq && sudo apt-get install -y -qq cloudflared=2026.11.2) || echo \"cloudflared not installed: previews will have no share link\"' \\\n  setsid nohup bash -c 'node .pocket/agent/pocket-connector.mjs codespace > /tmp/pocket-connector.log 2>&1; c=$?; r \"Pocket IDE stopped (code $c): $(tail -n 4 /tmp/pocket-connector.log | tr '\\''\\n'\\'' '\\'' '\\'' | cut -c1-260)\"' > /dev/null 2>&1 < /dev/null &\nr \"Pocket IDE launched\""
+  ],
+  "hostRequirements": {
+    "cpus": 2
+  }
+}
