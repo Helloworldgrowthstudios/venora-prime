@@ -1,0 +1,18 @@
+{
+  "name": "rehoboth-careers-global",
+  "version": "1.0.0",
+  "description": "Rehoboth Careers Global — Making Room for Career Possibilities. Landing page for SIWES, IT, and global tech internship readiness.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "keywords": [
+    "rehoboth-careers-global",
+    "internships",
+    "siwes",
+    "industrial-training",
+    "career-launchpad"
+  ]
+}
